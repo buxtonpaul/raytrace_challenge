@@ -1,4 +1,6 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.24)
+include(FetchContent)
+
 project(raytrace_challenge)
 
 include(GoogleTest)
@@ -11,54 +13,17 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 # SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")
 # SET(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -pg")
 
-
-Message("GTEST_ROOT set to ${GTEST_ROOT}")
-find_package(GTest)
-find_package(OpenMP)
 find_package(PNG REQUIRED)
 
-
-if(GTest_FOUND)
-INCLUDE_DIRECTORIES(${GTEST_INCLUDE_DIRS})
-set (GTLIBS GTest::GTest GTest::Main)
-Message("Using installed GTest")
-else()
-Message("GTest not found, Downloading")
-# Download and unpack googletest at configure time
-configure_file(CMakeLists.txt.in googletest-download/CMakeLists.txt)
-execute_process(COMMAND ${CMAKE_COMMAND} -G "${CMAKE_GENERATOR}" .
-  RESULT_VARIABLE result
-  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/googletest-download )
-if(result)
-  message(FATAL_ERROR "CMake step for googletest failed: ${result}")
-endif()
-execute_process(COMMAND ${CMAKE_COMMAND} --build .
-  RESULT_VARIABLE result
-  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/googletest-download )
-if(result)
-  message(FATAL_ERROR "Build step for googletest failed: ${result}")
-endif()
-
-# Prevent overriding the parent project's compiler/linker
-# settings on Windows
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+)
+# For Windows: Prevent overriding the parent project's compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
 
-
-# Add googletest directly to our build. This defines
-# the gtest and gtest_main targets.
-add_subdirectory(${CMAKE_CURRENT_BINARY_DIR}/googletest-src
-                 ${CMAKE_CURRENT_BINARY_DIR}/googletest-build
-                 EXCLUDE_FROM_ALL)
-
-# The gtest/gtest_main targets carry header search path
-# dependencies automatically when using CMake 2.8.11 or
-# later. Otherwise we have to add them here ourselves.
-if (CMAKE_VERSION VERSION_LESS 2.8.11)
-  include_directories("${gtest_SOURCE_DIR}/include")
-endif()
-set(GTLIBS gtest_main)
-endif()
-
+find_package(ZLIB REQUIRED)
 
 enable_testing()
 
@@ -107,22 +72,39 @@ set (TESTS src/tests/tupletests.cpp
             src/tests/parsertests.cpp
             )
 
+
+if(APPLE)
+set(OMP_ROOT "/opt/homebrew/opt/libomp")
+set(OMP_INCLUDE "${OMP_ROOT}/include")
+set(OMP_LIB "${OMP_ROOT}/lib")
+set(OMP "omp")
+Message("${OMP_LIB}")
+Message("${OMP_ROOT}")
+Message("${OMP_INCLUDE}")
+Message("${OMP}")
+endif()
+
+
 add_library(rays ${MODULE_SOURCES})
-target_link_libraries(rays  OpenMP::OpenMP_CXX ${PNG_LIBRARY})
-target_include_directories(rays PUBLIC  src/include ${PNG_INCLUDE_DIR})
+target_link_libraries(rays PNG::PNG ${OMP})
+target_include_directories(rays PUBLIC src/include ${OMP_INCLUDE})
+target_link_directories(rays PUBLIC ${OMP_LIB})
 
 
 # Now simply link against gtest or gtest_main as needed. Eg
 add_executable(gtesttest gtesttest.cpp)
-target_link_libraries(gtesttest  ${GTLIBS})
+target_link_libraries(gtesttest  GTest::gtest_main)
 
 # Build the unit tests and add them
 
 add_definitions(-DTEST_DATA_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}/testdata/")
 add_executable(unittests ${TESTS})
-target_include_directories(unittests PUBLIC  "${gtest_SOURCE_DIR}/include" src/include)
-target_link_libraries(unittests  ${GTLIBS}  rays)
+target_include_directories(unittests PUBLIC  src/include)
+target_link_libraries(unittests  GTest::gtest_main rays)
+
+include(GoogleTest)
 gtest_discover_tests(unittests)
+
 
 # Build a simple test applicaiton
 add_executable(app1 src/app1.cpp)
