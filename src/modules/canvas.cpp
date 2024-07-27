@@ -57,7 +57,7 @@ void Canvas::png(const std::string &filename) const
   {
     row_pointers[y] = reinterpret_cast<png_byte *>(malloc(_width * 4));
   }
-  unsigned long outbuf[_height][_width] = {0};
+  unsigned long outbuf[_height][_width];
 
   for (int y = 0; y < _height; y++)
   {

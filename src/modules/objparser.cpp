@@ -125,6 +125,7 @@ namespace ray_lib
         return true;
       }
     }
+    return false;
   }
 
   bool ObjParser::addVertexNormal(std::string const &line)
@@ -140,6 +141,7 @@ namespace ray_lib
         return true;
       }
     }
+    return false;
   }
 
   bool ObjParser::addGroup(std::string const &line)
@@ -157,6 +159,7 @@ namespace ray_lib
         return true;
       }
     }
+    return false;
   }
 
   bool ObjParser::addFace(std::string const &line,std::shared_ptr<Material> mat)

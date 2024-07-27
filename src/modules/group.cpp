@@ -51,11 +51,12 @@ std::vector<Intersection> Group::intersects(const Ray &r) const
     s->parent(this);
 
     _dirty = true;
-    if (_parent)
+    if (this->_parent != nullptr)
     {
       if (typeid(_parent) == typeid(Group))
       static_cast<Group*>(_parent)->isDirty();
     }
+    return *this;
   }
 
   bool Group::includes(const Shape *s) const
@@ -72,6 +73,7 @@ std::vector<Intersection> Group::intersects(const Ray &r) const
 
   bool Group::isDirty(){
     _dirty = true;
+    return _dirty;
   }
 
   bool Group::bounding_box(aabb *output_box) const
@@ -87,6 +89,7 @@ std::vector<Intersection> Group::intersects(const Ray &r) const
       _box = tempbox;
     }
     *output_box = _box;
+    return true;
   }
   const bool Group::getBounds(Bounds *bounds) const
   {

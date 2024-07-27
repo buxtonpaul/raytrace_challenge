@@ -52,8 +52,8 @@ class BVHWorld : public WorldBase{
   BVHWorld() {}
   void InitWorld() override;
  
-  Color color_at(const Ray &theray, int depth = 4) const;
-  bool is_shadowed(const Point &p) const;
+  Color color_at(const Ray &theray, int depth = 4) const override;
+  bool is_shadowed(const Point &p) const override;
 };
 
 
