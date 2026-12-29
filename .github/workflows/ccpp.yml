@@ -9,6 +9,8 @@ jobs:
     
     steps:
     - uses: actions/checkout@v1
+    - name: dependencies
+      run: sudo apt-get update && sudo apt-get install -y libpng-dev
     - name: cmake
       run: mkdir build &&cd build && cmake ..
     - name: build
