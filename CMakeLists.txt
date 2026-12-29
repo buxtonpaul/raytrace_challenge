@@ -82,6 +82,9 @@ Message("${OMP_LIB}")
 Message("${OMP_ROOT}")
 Message("${OMP_INCLUDE}")
 Message("${OMP}")
+else()
+find_package(OpenMP REQUIRED)
+set(OMP OpenMP::OpenMP_CXX)
 endif()
 
 
